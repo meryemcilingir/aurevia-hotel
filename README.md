@@ -1,36 +1,59 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AUREVIA — Mediterranean Hotel & Resort (concept demo)
 
-## Getting Started
+A fictional luxury resort website built as a design demonstration. No real
+property, reservations, payments or enquiries exist behind it.
 
-First, run the development server:
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+# production check
+npm run build
+npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_SITE_URL` (e.g. `https://aurevia.example.com`) before
+deploying so Open Graph image URLs are absolute and correct.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Pages
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | Content |
+| --- | --- |
+| `/` | Pinned, scroll-scrubbed entrance video → lobby, rooms, spa, dining, resort life, booking CTA |
+| `/rooms` | Editorial panels for the three room categories |
+| `/rooms/[slug]` | Reusable room template (Ocean Suite opens with a scroll-scrubbed walkthrough) |
+| `/experiences` | Spa & Wellness (scroll-linked spa video), Indoor Pool, Sun Terrace, Private Experiences, demo enquiry |
+| `/dining` | Hero, philosophy, open kitchen, signature cuisine (illustrative menu), gallery, demo enquiry |
+| `/gallery` | Filterable asymmetric grid (GSAP Flip) with keyboard/swipe lightbox; `?category=` deep links |
+| `/book` | Demo reservation flow with validation, live summary and a DEMO ONLY confirmation |
 
-## Learn More
+## Media
 
-To learn more about Next.js, take a look at the following resources:
+All media is mapped in [`lib/media.ts`](lib/media.ts), with each entry naming
+its original source file.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `public/images/`, `public/videos/` — supplied originals, untouched.
+- `assets/photos/`, `assets/posters/` — WebP masters imported by `next/image`.
+- `public/media/video/` — scroll-scrub copies of each video (every frame a
+  keyframe, index at the start, no audio) at 1080p and 720p. The originals
+  have a single keyframe, which makes reverse scrubbing stutter.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To regenerate a scrub copy with ffmpeg:
 
-## Deploy on Vercel
+```bash
+ffmpeg -i public/videos/entrance.mp4 -an -c:v libx264 -preset slow -crf 23 \
+  -g 1 -keyint_min 1 -pix_fmt yuv420p -movflags +faststart \
+  public/media/video/entrance-scrub-1080.mp4
+# 720p: add -vf scale=1280:-2 and use -crf 24
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Motion
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `components/motion/usePageMotion.ts` — attribute-driven reveals
+  (`data-split`, `data-reveal`, `data-mask`, `data-parallax`, `data-rule`),
+  run per route from `app/template.tsx`.
+- `lib/video-scrubber.ts` — seek-managed video scrubbing (one seek in flight,
+  latest target wins), used by `HomeHero` and `ScrollVideo`.
+- `prefers-reduced-motion`: no pinning, no video downloads, still frames and
+  fully visible content.

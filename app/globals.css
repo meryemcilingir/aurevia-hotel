@@ -1,12 +1,30 @@
 @import "tailwindcss";
 
+/* ---------------------------------------------------------------------------
+   AUREVIA design tokens
+   Brand palette (espresso, charcoal, ivory, champagne, stone) refined into a
+   working system. Text pairs are chosen for WCAG AA contrast:
+   - ivory on espresso ≈ 15:1, champagne on espresso ≈ 8:1
+   - ink on ivory ≈ 14:1, ink-soft on ivory ≈ 6.5:1, bronze on ivory ≈ 5:1
+   Champagne is decorative on light grounds; bronze carries accent text there.
+--------------------------------------------------------------------------- */
+
 @theme {
-  --color-charcoal: #0f0d0b;
-  --color-espresso: #17110d;
-  --color-walnut: #6b4a32;
-  --color-champagne: #c9b085;
-  --color-champagne-soft: #e2d3b6;
-  --color-ivory: #f4ede1;
+  --color-espresso: #1a120e;
+  --color-espresso-deep: #120c09;
+  --color-charcoal: #191714;
+  --color-walnut: #5b3d29;
+  --color-ivory: #f4eee5;
+  --color-stone: #d6c5ad;
+  --color-stone-soft: #e9dfd0;
+  --color-champagne: #c8ac7c;
+  --color-champagne-soft: #e0cfae;
+  --color-bronze: #7a5c35;
+  --color-ink: #2a1f18;
+  --color-ink-soft: #5e5047;
+
+  --ease-editorial: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @theme inline {
@@ -15,125 +33,307 @@
 }
 
 :root {
-  --ease-editorial: cubic-bezier(0.25, 0.6, 0.2, 1);
+  --focus-ring: var(--color-champagne-soft);
+  --gutter: 1rem;
+  color-scheme: dark;
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: 2.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 4rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --gutter: 6rem;
+  }
+}
+
+html {
+  background: var(--color-espresso);
+  -webkit-tap-highlight-color: transparent;
+  text-size-adjust: 100%;
 }
 
 body {
   background: var(--color-espresso);
   color: var(--color-ivory);
   font-family: var(--font-sans);
-}
-
-/* Typography */
-
-.hero-headline {
-  font-size: clamp(2.75rem, min(6.2vw, 12svh), 6rem);
   font-weight: 300;
-  letter-spacing: -0.01em;
-  line-height: 1.02;
+  overflow-x: clip;
 }
 
-.section-headline {
-  font-size: clamp(2.5rem, 4.6vw, 4.25rem);
-  font-weight: 300;
-  letter-spacing: -0.005em;
-  line-height: 1.05;
+::selection {
+  background: var(--color-champagne);
+  color: var(--color-espresso);
 }
+
+/* Light editorial grounds switch text and focus colours together. */
+.theme-light {
+  --focus-ring: var(--color-bronze);
+  color: var(--color-ink);
+  color-scheme: light;
+}
+
+:focus-visible {
+  outline: 1px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.75rem 1.25rem;
+  background: var(--color-ivory);
+  color: var(--color-espresso);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Layout
+--------------------------------------------------------------------------- */
+
+@utility container-site {
+  width: 100%;
+  max-width: 96rem;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-pad {
+  padding-block: clamp(5rem, 12vw, 11rem);
+}
+
+/* ---------------------------------------------------------------------------
+   Typography
+--------------------------------------------------------------------------- */
 
 @layer components {
   .eyebrow {
     font-family: var(--font-sans);
     font-size: 0.68rem;
     font-weight: 400;
-    letter-spacing: 0.36em;
+    letter-spacing: 0.32em;
     text-transform: uppercase;
   }
-}
 
-/* Intro: elements wait hidden (keeping their space) until GSAP reveals them. */
+  .display-xl {
+    font-family: var(--font-serif);
+    font-size: clamp(3rem, min(8vw, 14svh), 7.5rem);
+    font-weight: 300;
+    letter-spacing: -0.015em;
+    line-height: 0.98;
+  }
 
-@media (prefers-reduced-motion: no-preference) {
-  [data-intro],
-  [data-nav-item],
-  [data-hero-end] > * {
-    visibility: hidden;
+  .display-lg {
+    font-family: var(--font-serif);
+    font-size: clamp(2.6rem, 5.4vw, 5rem);
+    font-weight: 300;
+    letter-spacing: -0.01em;
+    line-height: 1.02;
+  }
+
+  .display-md {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    font-weight: 300;
+    line-height: 1.08;
+  }
+
+  .display-sm {
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 2.2vw, 2.1rem);
+    font-weight: 400;
+    line-height: 1.15;
+  }
+
+  /* A large serif statement paragraph. */
+  .statement {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 3.1vw, 2.9rem);
+    font-weight: 300;
+    line-height: 1.28;
+    text-wrap: pretty;
+  }
+
+  .lede {
+    font-size: clamp(1rem, 1.15vw, 1.1rem);
+    line-height: 1.85;
+    text-wrap: pretty;
+  }
+
+  .body-copy {
+    font-size: 0.95rem;
+    line-height: 1.9;
+    text-wrap: pretty;
+  }
+
+  .numeral {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .demo-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid currentColor;
+    padding: 0.3rem 0.65rem;
+    font-size: 0.58rem;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    white-space: nowrap;
   }
 }
 
-/* Without motion the entrance rests on its final frame with the hero shown. */
-@media (prefers-reduced-motion: reduce) {
-  [data-hero-opening],
-  [data-hero-cue] {
-    display: none;
+@layer components {
+/* ---------------------------------------------------------------------------
+   Buttons & links
+--------------------------------------------------------------------------- */
+
+.luxury-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.9rem;
+  min-height: 3.25rem;
+  border: 1px solid rgb(244 238 229 / 0.5);
+  padding: 1rem 2rem;
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.5s var(--ease-editorial),
+    border-color 0.5s var(--ease-editorial),
+    color 0.5s var(--ease-editorial);
+
+  &:hover {
+    border-color: var(--color-champagne);
+    background-color: rgb(200 172 124 / 0.12);
+    color: var(--color-champagne-soft);
   }
 
-  .hero-end-shade {
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &[data-variant="solid"] {
+    border-color: var(--color-champagne);
+    background-color: var(--color-champagne);
+    color: var(--color-espresso);
+
+    &:hover {
+      border-color: var(--color-champagne-soft);
+      background-color: var(--color-champagne-soft);
+      color: var(--color-espresso);
+    }
+  }
+
+  .theme-light &[data-variant="outline"] {
+    border-color: rgb(42 31 24 / 0.4);
+    color: var(--color-ink);
+
+    &:hover {
+      border-color: var(--color-ink);
+      background-color: var(--color-ink);
+      color: var(--color-ivory);
+    }
+  }
+
+  .theme-light &[data-variant="solid"] {
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
+    color: var(--color-ivory);
+
+    &:hover {
+      border-color: var(--color-walnut);
+      background-color: var(--color-walnut);
+    }
+  }
+
+  &[data-size="small"] {
+    min-height: 2.6rem;
+    padding: 0.7rem 1.35rem;
+    font-size: 0.62rem;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.luxury-button-arrow {
+  width: 1.1rem;
+  flex: none;
+  transition: transform 0.5s var(--ease-editorial);
+}
+
+.luxury-button:hover .luxury-button-arrow,
+.text-link:hover .luxury-button-arrow {
+  transform: translateX(4px);
+}
+
+/* An understated text link with a drawn underline. */
+.text-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+
+  &::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.35;
+    transform-origin: left;
+    transition:
+      opacity 0.5s var(--ease-editorial),
+      transform 0.6s var(--ease-editorial);
+  }
+
+  &:hover::after {
     opacity: 1;
   }
 }
 
-/* Entrance video */
-
-.hero-wordmark {
-  /* The negative margin cancels the trailing tracking so the word truly centres. */
-  margin-right: -0.14em;
-  font-size: clamp(3.4rem, min(12vw, 20svh), 9.5rem);
-  font-weight: 300;
-  letter-spacing: 0.14em;
-  line-height: 1;
-}
-
-/* Only darkens where the opening text sits, and fades out with it. */
-.hero-opening {
-  background: radial-gradient(
-    ellipse 52% 46% at 50% 52%,
-    rgb(15 13 11 / 0.62),
-    rgb(15 13 11 / 0) 100%
-  );
-  text-shadow: 0 1px 18px rgb(15 13 11 / 0.55);
-}
-
-.hero-vignette {
-  background:
-    linear-gradient(to bottom, rgb(23 17 13 / 0.7), rgb(23 17 13 / 0) 20%),
-    linear-gradient(to top, rgb(23 17 13 / 0.6), rgb(23 17 13 / 0) 24%);
-}
-
-.hero-end-shade {
-  opacity: 0;
-  background:
-    linear-gradient(
-      to right,
-      rgb(23 17 13 / 0.82) 0%,
-      rgb(23 17 13 / 0.5) 40%,
-      rgb(23 17 13 / 0) 72%
-    ),
-    linear-gradient(to top, rgb(23 17 13 / 0.6), rgb(23 17 13 / 0) 35%);
-}
-
-@media (max-width: 767px) {
-  .hero-end-shade {
-    background: linear-gradient(
-      to top,
-      var(--color-espresso) 0%,
-      rgb(23 17 13 / 0.8) 40%,
-      rgb(23 17 13 / 0) 75%
-    );
-  }
-}
-
-/* If the video cannot load, the entrance stays a calm espresso field. */
-[data-video="failed"] [data-hero-video] {
-  display: none;
-}
-
-/* Photography: a warm espresso grade over the temporary photograph. */
-
-.photo-grade {
-  filter: saturate(0.72) sepia(0.28) brightness(0.72) contrast(1.06);
-}
-
-/* Navigation */
+/* ---------------------------------------------------------------------------
+   Navigation
+--------------------------------------------------------------------------- */
 
 .site-nav {
   border-bottom: 1px solid transparent;
@@ -143,9 +343,8 @@ body {
     border-color 0.6s ease;
 
   &.is-scrolled {
-    border-color: rgb(244 237 225 / 0.07);
-    background-color: rgb(23 17 13 / 0.88);
-    backdrop-filter: blur(12px);
+    border-color: rgb(244 238 229 / 0.07);
+    background-color: rgb(26 18 14 / 0.92);
   }
 
   &.is-hidden {
@@ -153,27 +352,48 @@ body {
   }
 }
 
+@supports (backdrop-filter: blur(1px)) {
+  .site-nav.is-scrolled {
+    background-color: rgb(26 18 14 / 0.82);
+    backdrop-filter: blur(10px);
+  }
+}
+
 .site-nav-bar {
-  padding-block: 1.5rem;
+  padding-block: 1.25rem;
   transition: padding-block 0.6s var(--ease-editorial);
 
   @media (min-width: 1024px) {
-    padding-block: 2rem;
+    padding-block: 1.75rem;
   }
 
   .is-scrolled & {
-    padding-block: 1rem;
+    padding-block: 0.9rem;
   }
+}
+
+/* A soft shade behind the bar while it floats over photography. */
+.site-nav::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2.5rem;
+  z-index: -1;
+  background: linear-gradient(to bottom, rgb(18 12 9 / 0.55), rgb(18 12 9 / 0));
+  pointer-events: none;
+  transition: opacity 0.6s ease;
+}
+
+.site-nav.is-scrolled::before {
+  opacity: 0;
 }
 
 .nav-item {
   position: relative;
   display: inline-block;
-  padding-block: 0.35rem;
-  color: rgb(244 237 225 / 0.8);
-  font-size: 0.8rem;
+  padding-block: 0.4rem;
+  color: rgb(244 238 229 / 0.78);
+  font-size: 0.78rem;
   letter-spacing: 0.08em;
-  cursor: default;
   transition: color 0.45s ease;
 
   &::after {
@@ -189,140 +409,28 @@ body {
     transition: transform 0.55s var(--ease-editorial);
   }
 
-  &:hover {
+  &:hover,
+  &[aria-current="page"],
+  &[aria-pressed="true"] {
     color: var(--color-ivory);
   }
 
-  &:hover::after {
+  &:hover::after,
+  &[aria-current="page"]::after,
+  &[aria-pressed="true"]::after {
     transform: scaleX(1);
     transform-origin: left;
   }
 }
 
-.nav-item-note {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  margin-top: 0.5rem;
-  color: var(--color-champagne);
-  font-size: 0.52rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateY(-3px);
-  transition:
-    opacity 0.4s ease,
-    transform 0.4s ease;
 }
 
-.nav-item:hover .nav-item-note {
-  opacity: 1;
-  transform: none;
-}
+/* ---------------------------------------------------------------------------
+   Dialogs (mobile menu, lightbox)
+--------------------------------------------------------------------------- */
 
-/* Controls */
-
-.luxury-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  min-width: 12rem;
-  border: 1px solid rgb(244 237 225 / 0.55);
-  padding: 1.05rem 2.1rem;
-  color: var(--color-ivory);
-  font-family: var(--font-sans);
-  font-size: 0.68rem;
-  letter-spacing: 0.26em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    background-color 0.5s var(--ease-editorial),
-    border-color 0.5s var(--ease-editorial),
-    color 0.5s var(--ease-editorial);
-
-  &:hover,
-  &:focus-visible {
-    border-color: var(--color-champagne);
-    background-color: rgb(201 176 133 / 0.12);
-    color: var(--color-champagne-soft);
-  }
-
-  &[data-variant="solid"] {
-    border-color: var(--color-champagne);
-    background-color: var(--color-champagne);
-    color: var(--color-espresso);
-
-    &:hover,
-    &:focus-visible {
-      border-color: var(--color-champagne-soft);
-      background-color: var(--color-champagne-soft);
-    }
-  }
-
-  &[data-size="small"] {
-    min-width: 0;
-    padding: 0.7rem 1.35rem;
-    font-size: 0.62rem;
-  }
-}
-
-.luxury-button-arrow {
-  width: 1.1rem;
-  transition: transform 0.5s var(--ease-editorial);
-}
-
-.luxury-button:hover .luxury-button-arrow,
-.luxury-button:focus-visible .luxury-button-arrow {
-  transform: translateX(4px);
-}
-
-.scroll-cue {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.9rem;
-  color: rgb(244 237 225 / 0.8);
-  font-size: 0.6rem;
-  text-shadow: 0 1px 10px rgb(15 13 11 / 0.8);
-  letter-spacing: 0.34em;
-  text-indent: 0.34em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition: color 0.45s ease;
-
-  &:hover {
-    color: var(--color-champagne-soft);
-  }
-}
-
-.scroll-cue-line {
-  position: relative;
-  display: block;
-  width: 1px;
-  height: 3rem;
+html:has(.luxury-dialog[open]) {
   overflow: hidden;
-  background: rgb(244 237 225 / 0.2);
-
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: var(--color-champagne);
-    transform: scaleY(0);
-    transform-origin: top;
-    transition: transform 0.7s var(--ease-editorial);
-  }
-
-  .scroll-cue:hover &::after {
-    transform: scaleY(1);
-  }
-}
-
-:where(button):focus-visible {
-  outline: 1px solid var(--color-champagne-soft);
-  outline-offset: 4px;
 }
 
 .luxury-dialog {
@@ -341,17 +449,290 @@ body {
   }
 
   &::backdrop {
-    background: rgb(15 13 11 / 0.65);
+    background: rgb(18 12 9 / 0.7);
   }
 }
+
+/* The mobile menu links rise in sequence when the dialog opens. */
+.menu-link {
+  transition:
+    opacity 0.6s var(--ease-out-expo),
+    transform 0.6s var(--ease-out-expo),
+    color 0.4s ease;
+  transition-delay: calc(var(--i, 0) * 50ms + 80ms);
+
+  @starting-style {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Media
+--------------------------------------------------------------------------- */
+
+/* Image hover: a slow, small push-in. Only on devices that truly hover. */
+@media (hover: hover) and (pointer: fine) {
+  .hover-zoom img {
+    transition: transform 1.4s var(--ease-out-expo);
+  }
+
+  .hover-zoom:hover img {
+    transform: scale(1.04);
+  }
+}
+
+/* Scroll-linked video sections. */
+.scroll-video video {
+  transition: opacity 0.6s ease;
+}
+
+.scroll-video[data-video="loading"] video,
+.scroll-video[data-video="idle"] video {
+  opacity: 0;
+}
+
+.scroll-video[data-video="failed"] video,
+.scroll-video[data-video="static"] video {
+  display: none;
+}
+
+/* ---------------------------------------------------------------------------
+   Home entrance
+--------------------------------------------------------------------------- */
+
+.hero-wordmark {
+  /* The negative margin cancels the trailing tracking so the word truly centres. */
+  margin-right: -0.16em;
+  font-size: clamp(3.2rem, min(12vw, 20svh), 9.5rem);
+  font-weight: 300;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+
+.hero-opening {
+  background: radial-gradient(
+    ellipse 55% 48% at 50% 52%,
+    rgb(18 12 9 / 0.5),
+    rgb(18 12 9 / 0) 100%
+  );
+  text-shadow: 0 1px 24px rgb(18 12 9 / 0.45);
+}
+
+.hero-vignette {
+  background:
+    linear-gradient(to bottom, rgb(26 18 14 / 0.55), rgb(26 18 14 / 0) 22%),
+    linear-gradient(to top, rgb(26 18 14 / 0.55), rgb(26 18 14 / 0) 26%);
+}
+
+.hero-end-shade {
+  opacity: 0;
+  background:
+    linear-gradient(
+      to right,
+      rgb(26 18 14 / 0.8) 0%,
+      rgb(26 18 14 / 0.45) 40%,
+      rgb(26 18 14 / 0) 70%
+    ),
+    linear-gradient(to top, rgb(26 18 14 / 0.55), rgb(26 18 14 / 0) 35%);
+}
+
+@media (max-width: 767px) {
+  .hero-end-shade {
+    background: linear-gradient(
+      to top,
+      var(--color-espresso) 0%,
+      rgb(26 18 14 / 0.78) 42%,
+      rgb(26 18 14 / 0) 78%
+    );
+  }
+}
+
+.scroll-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  color: rgb(244 238 229 / 0.82);
+  font-size: 0.6rem;
+  text-shadow: 0 1px 10px rgb(18 12 9 / 0.8);
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.45s ease;
+
+  &:hover {
+    color: var(--color-champagne-soft);
+  }
+}
+
+.scroll-cue-line {
+  position: relative;
+  display: block;
+  width: 1px;
+  height: 3rem;
+  overflow: hidden;
+  background: rgb(244 238 229 / 0.2);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--color-champagne);
+    transform: translateY(-100%);
+    animation: cue-drift 2.8s var(--ease-editorial) 2.4s infinite;
+  }
+}
+
+@keyframes cue-drift {
+  0% {
+    transform: translateY(-100%);
+  }
+  55%,
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* Without motion the entrance rests on its final frame with the hero shown. */
+@media (prefers-reduced-motion: reduce) {
+  [data-hero-opening],
+  [data-hero-cue],
+  [data-hero-skip] {
+    display: none;
+  }
+
+  .hero-end-shade {
+    opacity: 1;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Reveal states: elements wait hidden (keeping their space) until GSAP shows
+   them. Only with motion allowed; <noscript> in the layout undoes this.
+--------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal],
+  [data-split],
+  [data-intro],
+  [data-hero-end] > *,
+  [data-sv-outro] > * {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sv-outro] {
+    display: none;
+  }
+}
+
+@layer components {
+/* ---------------------------------------------------------------------------
+   Forms
+--------------------------------------------------------------------------- */
+
+.field-label {
+  display: block;
+  margin-bottom: 0.7rem;
+  color: var(--color-ink-soft);
+  font-size: 0.64rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.field-input {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 0;
+  border-bottom: 1px solid rgb(42 31 24 / 0.3);
+  border-radius: 0;
+  background: transparent;
+  padding: 0.6rem 0;
+  color: var(--color-ink);
+  /* 16px minimum keeps iOS from zooming into the field. */
+  font-size: max(1rem, 16px);
+  font-weight: 300;
+  transition: border-color 0.4s ease;
+
+  &:hover {
+    border-color: rgb(42 31 24 / 0.6);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-ink);
+    outline: none;
+    box-shadow: 0 1px 0 0 var(--color-ink);
+  }
+
+  &[aria-invalid="true"] {
+    border-color: #9b3b2a;
+  }
+}
+
+select.field-input {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%232a1f18'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-position: right 0.25rem center;
+  background-repeat: no-repeat;
+  background-size: 0.7rem;
+  padding-right: 1.75rem;
+}
+
+.field-error {
+  margin-top: 0.6rem;
+  color: #9b3b2a;
+  font-size: 0.8rem;
+}
+
+/* Guest steppers */
+.stepper-button {
+  display: inline-flex;
+  width: 2.75rem;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgb(42 31 24 / 0.25);
+  border-radius: 999px;
+  color: var(--color-ink);
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--color-ink);
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.3;
+  }
+}
+
+}
+
+/* ---------------------------------------------------------------------------
+   Reduced motion
+--------------------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .site-nav,
   .site-nav-bar,
   .luxury-button-arrow,
   .nav-item::after,
-  .scroll-cue-line::after {
+  .menu-link {
     transition: none;
+  }
+
+  .scroll-cue-line::after {
+    animation: none;
   }
 
   .luxury-dialog {
